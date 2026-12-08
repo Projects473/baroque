@@ -1,23 +1,20 @@
-# Baroque website concepts
+# BaroqueByRaquel website
 
-Two website concepts for **BaroqueByRaquel**, a fashion house in Trinidad and Tobago. Prepared by Savvy Tech.
+Website for **BaroqueByRaquel**, the fashion house of designer Raquel Ryan in Trinidad and Tobago. Prepared by Savvy Tech.
 
-- `index.html` is the landing page, where you pick a concept.
-- `white/` is Concept A, a light, editorial design.
-- `black/` is Concept B, a dark, dramatic design.
-- Every page has a switcher at the bottom to jump to the same page in the other concept.
-
-Each concept has five pages: Home, Collection, Services, About and Contact. It is a plain static site (HTML and CSS with a little JavaScript), with no build step and nothing to install.
+It is a plain static site (HTML and CSS with a little JavaScript), with no build step and nothing to install. It has six pages: Home (`index.html`), Collection, Couture, Services, About and Contact.
 
 ## Folder structure
 
 ```
-index.html            Landing page with both concepts
-white/                Concept A (white)
-black/                Concept B (black)
-assets/images/        Photos and the Baroque logo, shared by both concepts
+index.html            Home page
+collection.html       Collection with category filters, photo viewer and WhatsApp enquiry links
+couture.html          Haute couture looks
+services.html         Services
+about.html            About Raquel, press feature and Emancipation 2026 shoot
+contact.html          Contact details and booking form
+assets/images/        Photos and the Baroque logo
 assets/videos/        Studio reels and their cover frames
-assets/previews/      Screenshots used on the landing page
 .nojekyll             Tells GitHub Pages to serve the files as they are
 ```
 
@@ -29,16 +26,22 @@ assets/previews/      Screenshots used on the landing page
 4. Under **Build and deployment**, set **Source** to **Deploy from a branch**. Choose the `main` branch and the `/ (root)` folder, then save.
 5. After a minute or two the site is live at `https://YOUR-USERNAME.github.io/baroque-website/`.
 
-To preview it without GitHub, open `index.html` in a web browser.
+To use her own domain name later, add it under **Settings > Pages > Custom domain** and point the domain's DNS to GitHub Pages.
+
+## Booking form
+
+The booking form on the Contact page sends requests through WhatsApp. When a visitor submits it, WhatsApp opens with their details already written in a message to Raquel (+1 (868) 317-8483), and they press send. To change the number, search the HTML files for `18683178483`.
 
 ## Before going live
 
-- **Booking forms:** they show a thank-you message but do not send anything yet. Connect them to a form service (for example Formspree) or replace them with a WhatsApp or email link.
-- **Placeholders:** fill in everything shown in [brackets], such as the address, opening hours, phone, email, piece names, prices and turnaround times.
-- **Photo and video rights:** confirm permission and credits for every photo and video, including the Red Runway shoot and the people shown wearing the pieces.
+- **Placeholder:** add the studio address, still shown as [STUDIO ADDRESS] in the footer and on the Contact page. Prices show as "Price on request", and each piece has an Enquire link that opens WhatsApp.
+- **Photo and video rights:** confirm permission and credits for every photo and video, including the Red Runway and Lumière Photoworks shoots and the people shown wearing the pieces.
 - **Fonts:** these load from Google Fonts, so the pages need an internet connection to show the intended typefaces.
 
 ## Credits
 
 - Emancipation 2026 river shoot: photography by Versatile Studios Limited; model and hair @mspepperpot; makeup @bor_best_of_rogers; crown @islanzown.
-- All designs and garments: BaroqueByRaquel ([@baroquebyraquel](https://www.instagram.com/baroquebyraquel/)).
+- 2020 kente collection shoot and magazine photos: Versatile Studios TT.
+- Roller rink shoot: Lumière Photoworks.
+- Press: her Weekly Magazine, Trinidad Express Newspapers, 30 August 2020.
+- All designs and garments: Raquel Ryan, BaroqueByRaquel ([@baroquebyraquel](https://www.instagram.com/baroquebyraquel/)).
