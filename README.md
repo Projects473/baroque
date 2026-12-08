@@ -34,7 +34,8 @@ The booking form on the Contact page sends requests through WhatsApp. When a vis
 
 ## Before going live
 
-- **Placeholder:** add the studio address, still shown as [STUDIO ADDRESS] in the footer and on the Contact page. Prices show as "Price on request", and each piece has an Enquire link that opens WhatsApp.
+- **Studio address:** 15 Branch Road, Aranguez, San Juan, Trinidad, West Indies (in the footer and on the Contact page).
+- **Prices:** prices show as "Price on request", and each piece has an Enquire link that opens WhatsApp.
 - **Photo and video rights:** confirm permission and credits for every photo and video, including the Red Runway and Lumière Photoworks shoots and the people shown wearing the pieces.
 - **Fonts:** these load from Google Fonts, so the pages need an internet connection to show the intended typefaces.
 
