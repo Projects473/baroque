@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Baroque | My bookings</title>
+<meta name="apple-mobile-web-app-title" content="Baroque">
+<link rel="icon" href="assets/images/baroque-logo.png">
+<link rel="apple-touch-icon" href="assets/images/baroque-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Raquel's private page: her bookings, and days she taps to close on the website. Talks to the Baroque Bookings Google Sheet script. */
+:root{--ink:#111;--paper:#fff;--muted:#55504C;--line:#E6E2DE;--red:#C81E26;--red-dark:#A3151C;--blush:#F5E6E3;--sand:#EFE8DF;
+--serif:'Cormorant Garamond',Georgia,serif;--sans:'Jost','Avenir Next',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);font-weight:300}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line)}
+header img{height:56px;width:auto}
+header .who{font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+main{max-width:620px;margin:0 auto;padding:28px 20px 80px}
+h1{margin:0 0 6px;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.05}
+.lead{margin:0 0 24px;color:var(--muted)}
+.card{border:1px solid var(--line);padding:24px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);font:inherit;font-size:16px}
+.btn{min-height:50px;padding:0 30px;border-radius:999px;border:0;background:var(--red);color:#fff;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--red-dark)}
+.btn:disabled{opacity:.45;cursor:default}
+.ghost{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;font:inherit;font-size:14px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.msg{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.msg.err{color:var(--red)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h2{margin:0;font-family:var(--serif);font-weight:400;font-size:30px}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:20px;cursor:pointer}
+.nav:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.dw{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:4px 0}
+.d{aspect-ratio:1;border:0;border-radius:50%;background:var(--blush);font:inherit;font-size:16px;cursor:pointer;color:var(--ink);position:relative}
+.d.closed{background:var(--ink);color:#fff}
+.d.sun{background:transparent;color:#bdb6b0;cursor:default}
+.d.past{background:transparent;color:#cfc9c3;cursor:default}
+.d.changed::after{content:"";position:absolute;right:18%;top:14%;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.key{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13px;color:var(--muted)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--blush)}
+.key i.c{background:var(--ink)}.key i.n{background:var(--red);width:8px;height:8px}
+.save{position:sticky;bottom:0;background:var(--paper);padding:14px 0;border-top:1px solid var(--line);margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.list{margin-top:28px}
+.list h3{margin:0 0 10px;font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
+.list ul{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li button{border:0;background:transparent;color:var(--red);font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.foot{margin-top:40px;display:flex;flex-wrap:wrap;gap:10px}
+.tabs{display:flex;gap:8px;margin:0 0 22px}
+.tab{flex:1;min-height:46px;border-radius:999px;border:1px solid var(--ink);background:transparent;font:inherit;font-size:14px;letter-spacing:.06em;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.bk{border:1px solid var(--line);padding:16px 18px;margin-bottom:12px}
+.bk .w{font-family:var(--serif);font-size:24px;line-height:1.1;margin:0 0 4px}
+.bk .t{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin:0 0 8px}
+.bk p{margin:2px 0;color:var(--muted);overflow-wrap:anywhere}
+.bk p strong{color:var(--ink);font-weight:500}
+.bk .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bk .acts a,.bk .acts button{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.bk .acts a.wa{background:var(--red);border-color:var(--red);color:#fff}
+.bk .acts button.arm{background:var(--ink);color:#fff}
+.day-h{margin:22px 0 10px;font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img src="assets/images/baroque-logo.png" alt="Baroque"><span class="who">My bookings</span></header>
+<main>
+
+<section id="nokey" hidden>
+<h1>Open your link</h1>
+<p class="lead">This page opens from the link Greg sent you on WhatsApp. Tap that link once on this phone and it will work from then on.</p>
+<p class="msg err" id="nokeyMsg"></p>
+</section>
+
+<section id="app" hidden>
+<div class="tabs" role="tablist">
+<button class="tab" type="button" role="tab" id="t-b" aria-selected="true" aria-controls="p-b">Bookings</button>
+<button class="tab" type="button" role="tab" id="t-c" aria-selected="false" aria-controls="p-c">Close days</button>
+</div>
+
+<div id="p-b" role="tabpanel" aria-labelledby="t-b">
+<h1>Your bookings</h1>
+<p class="lead">Everyone who booked on the website. Tap WhatsApp to confirm with them.</p>
+<div id="bookings"></div>
+<p class="msg" id="noBookings" hidden>No bookings coming up yet.</p>
+<p class="msg" id="bMsg" role="status"></p>
+</div>
+
+<div id="p-c" role="tabpanel" aria-labelledby="t-c" hidden>
+<h1>Close days</h1>
+<p class="lead">Tap a day to close it on the website. Tap it again to open it. Then tap <strong>Save</strong>.</p>
+<div class="card">
+<div class="top"><button class="nav" id="prev" type="button" aria-label="Previous month">&#8249;</button><h2 id="month" aria-live="polite"></h2><button class="nav" id="next" type="button" aria-label="Next month">&#8250;</button></div>
+<div class="grid" id="grid"></div>
+<div class="key"><span><i></i>Open</span><span><i class="c"></i>Closed</span><span><i class="n"></i>Not saved yet</span></div>
+</div>
+<div class="save"><button class="btn" id="save" type="button" disabled>Save</button><span class="msg" id="saveMsg" role="status" style="margin:0"></span></div>
+<div class="list"><h3>Closed days coming up</h3><ul id="list"></ul><p class="msg" id="empty">No closed days yet. Sundays are always closed.</p></div>
+</div>
+
+<div class="foot"><button class="ghost" id="reload" type="button">Refresh</button></div>
+</section>
+
+</main>
+<script>
+{
+  // ---------- Settings (Greg) ----------
+  const API = 'https://script.google.com/macros/s/AKfycby1zxWgnCtGJuVBGggK_xWiIilbmplWiku3sEh0cwlNYWYoKjk_-WxnatyduLT5OH5r/exec';   // Web app URL of the Baroque Bookings script (same as data-api in contact.html)
+  // -------------------------------------
+  const $ = (id) => document.getElementById(id);
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const pad = (n) => (n < 10 ? '0' : '') + n;
+  const key = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = (s) => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  const nice = (s) => { const d = parse(s); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); };
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const KEY_NAME = 'baroque-bookings-key';
+  let token = ls(KEY_NAME) || '', saved = [], closed = [], bookings = [], view = new Date(today.getFullYear(), today.getMonth(), 1), armed = null;
+
+  const get = () => fetch(API + '?key=' + encodeURIComponent(token) + '&t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json());
+  const post = (o) => fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ key: token }, o)) }).then((r) => r.json());
+  const clean = (arr) => Array.from(new Set((arr || []).filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s)))).sort();
+  const dirty = () => closed.join() !== saved.join();
+  const show = (id) => { ['nokey', 'app'].forEach((s) => { $(s).hidden = s !== id; }); };
+  const badKey = () => { ls(KEY_NAME, null); token = ''; show('nokey'); $('nokeyMsg').textContent = 'That link no longer works. Ask Greg for a new one.'; };
+
+  // ---------- bookings ----------
+  function drawBookings() {
+    const box = $('bookings'); box.innerHTML = '';
+    let lastDate = '';
+    bookings.forEach((b) => {
+      if (b.date !== lastDate) { const h = document.createElement('h3'); h.className = 'day-h'; h.textContent = nice(b.date); box.appendChild(h); lastDate = b.date; }
+      const c = document.createElement('div'); c.className = 'bk';
+      const t = document.createElement('p'); t.className = 't'; t.textContent = b.type; c.appendChild(t);
+      const w = document.createElement('p'); w.className = 'w'; w.textContent = b.time + ', ' + b.name; c.appendChild(w);
+      [['Phone', b.phone], ['Email', b.email], ['For', b.notes]].forEach((x) => {
+        if (!x[1]) return; const p = document.createElement('p'); const s = document.createElement('strong'); s.textContent = x[0] + ': ';
+        p.appendChild(s); p.appendChild(document.createTextNode(x[1])); c.appendChild(p);
+      });
+      const acts = document.createElement('div'); acts.className = 'acts';
+      const digits = (b.phone || '').replace(/[^0-9]/g, '');
+      if (digits) {
+        const msg = 'Hi ' + b.name + ', this is Raquel from Baroque. Confirming your ' + (b.time === 'Full day' ? 'full-day booking on ' + nice(b.date) : 'appointment on ' + nice(b.date) + ' at ' + b.time) + '.';
+        const a = document.createElement('a'); a.className = 'wa'; a.href = 'https://wa.me/' + (digits.length === 7 ? '1868' + digits : digits.length === 10 ? '1' + digits : digits) + '?text=' + encodeURIComponent(msg); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'WhatsApp';
+        acts.appendChild(a);
+        const call = document.createElement('a'); call.href = 'tel:' + b.phone.replace(/[^0-9+]/g, ''); call.textContent = 'Call'; acts.appendChild(call);
+      }
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = armed === b.id ? 'Tap again to cancel' : 'Cancel booking';
+      if (armed === b.id) x.classList.add('arm');
+      x.addEventListener('click', () => {
+        if (armed !== b.id) { armed = b.id; drawBookings(); return; }
+        x.disabled = true; x.textContent = 'Cancelling…';
+        post({ action: 'cancel', id: b.id }).then((j) => {
+          if (j.error === 'key') return badKey();
+          armed = null; if (j.bookings) bookings = j.bookings; drawBookings();
+          $('bMsg').textContent = j.ok ? 'Booking cancelled. That time is open again on the website.' : 'Could not cancel. Tap Refresh and try again.';
+        }).catch(() => { $('bMsg').textContent = 'Could not reach the website. Check your connection.'; x.disabled = false; });
+      });
+      acts.appendChild(x); c.appendChild(acts); box.appendChild(c);
+    });
+    $('noBookings').hidden = bookings.length > 0;
+  }
+
+  // ---------- close days ----------
+  function draw() {
+    $('month').textContent = MONTHS[view.getMonth()] + ' ' + view.getFullYear();
+    $('prev').disabled = view <= new Date(today.getFullYear(), today.getMonth(), 1);
+    const g = $('grid');
+    g.innerHTML = DAYS.map((d) => '<div class="dw">' + d.charAt(0) + '</div>').join('');
+    for (let i = 0; i < view.getDay(); i++) g.appendChild(document.createElement('div'));
+    const n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    for (let day = 1; day <= n; day++) {
+      const d = new Date(view.getFullYear(), view.getMonth(), day), k = key(d);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'd'; b.textContent = day;
+      if (d < today) { b.classList.add('past'); b.disabled = true; }
+      else if (d.getDay() === 0) { b.classList.add('sun'); b.disabled = true; b.title = 'Sundays are always closed'; }
+      else {
+        const isC = closed.indexOf(k) > -1;
+        if (isC) b.classList.add('closed');
+        if (isC !== (saved.indexOf(k) > -1)) b.classList.add('changed');
+        b.setAttribute('aria-pressed', isC ? 'true' : 'false');
+        b.setAttribute('aria-label', nice(k) + (isC ? ', closed' : ', open'));
+        b.addEventListener('click', () => { const i = closed.indexOf(k); if (i > -1) closed.splice(i, 1); else closed.push(k); closed = clean(closed); draw(); list(); });
+      }
+      g.appendChild(b);
+    }
+    $('save').disabled = !dirty();
+    $('saveMsg').textContent = dirty() ? 'You have changes to save.' : ''; $('saveMsg').className = 'msg';
+  }
+  function list() {
+    const up = closed.filter((k) => parse(k) >= today);
+    $('list').innerHTML = '';
+    up.forEach((k) => {
+      const li = document.createElement('li');
+      const s = document.createElement('span'); s.textContent = nice(k) + (saved.indexOf(k) < 0 ? ' (not saved yet)' : '');
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Open this day';
+      b.addEventListener('click', () => { closed = closed.filter((x) => x !== k); draw(); list(); });
+      li.appendChild(s); li.appendChild(b); $('list').appendChild(li);
+    });
+    $('empty').hidden = up.length > 0;
+  }
+  function save() {
+    $('save').disabled = true; $('saveMsg').textContent = 'Saving…'; $('saveMsg').className = 'msg';
+    post({ action: 'setClosed', closed: closed }).then((j) => {
+      if (j.error === 'key') return badKey();
+      if (!j.ok) throw new Error('save');
+      saved = clean(j.closed); closed = saved.slice(); draw(); list();
+      $('saveMsg').textContent = 'Saved. The website is updated.'; $('saveMsg').className = 'msg';
+    }).catch(() => { $('save').disabled = !dirty(); $('saveMsg').textContent = 'Could not save. Check your connection and try again.'; $('saveMsg').className = 'msg err'; });
+  }
+
+  function refresh() {
+    $('bMsg').textContent = 'Loading…';
+    return get().then((j) => {
+      if (j.error === 'key') return badKey();
+      bookings = j.bookings || []; saved = clean(j.closed); closed = saved.slice(); armed = null;
+      show('app'); drawBookings(); draw(); list(); $('bMsg').textContent = '';
+    }).catch(() => { show('app'); $('bMsg').textContent = 'Could not reach the website. Check your connection and tap Refresh.'; $('bMsg').className = 'msg err'; });
+  }
+
+  const tabs = [$('t-b'), $('t-c')];
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); $(x.getAttribute('aria-controls')).hidden = !on; });
+  }));
+  $('prev').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); });
+  $('next').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); });
+  $('save').addEventListener('click', save);
+  $('reload').addEventListener('click', () => { if (!dirty() || confirm('Discard days you have not saved?')) refresh(); });
+  window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  // Raquel's link: admin.html#key=... saves the key on this phone and removes it from the address bar.
+  const m = location.hash.match(/^#key=([A-Za-z0-9]+)$/);
+  if (m) { token = m[1]; ls(KEY_NAME, token); history.replaceState(null, '', location.pathname + location.search); }
+  if (!API) { show('nokey'); $('nokeyMsg').textContent = 'This page is not connected yet (Greg: add the Web app URL to admin.html).'; }
+  else if (token) refresh(); else show('nokey');
+}
+</script>
+</body>
+</html>
