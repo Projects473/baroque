@@ -6,8 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Baroque | My bookings</title>
 <meta name="apple-mobile-web-app-title" content="Baroque">
-<link rel="icon" href="assets/images/baroque-logo.png">
-<link rel="apple-touch-icon" href="assets/images/baroque-logo.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -238,9 +240,10 @@ input{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);fon
   $('reload').addEventListener('click', () => { if (!dirty() || confirm('Discard days you have not saved?')) refresh(); });
   window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
 
-  // Raquel's link: admin.html#key=... saves the key on this phone and removes it from the address bar.
+  // Raquel's link: admin.html#key=... The key stays in the address so a home-screen icon made from this page keeps working
+  // (on iPhone a home-screen web app has its own storage). It is also saved on the phone.
   const m = location.hash.match(/^#key=([A-Za-z0-9]+)$/);
-  if (m) { token = m[1]; ls(KEY_NAME, token); history.replaceState(null, '', location.pathname + location.search); }
+  if (m) { token = m[1]; ls(KEY_NAME, token); }
   if (!API) { show('nokey'); $('nokeyMsg').textContent = 'This page is not connected yet (Greg: add the Web app URL to admin.html).'; }
   else if (token) refresh(); else show('nokey');
 }

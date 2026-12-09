@@ -14,6 +14,10 @@ services.html         Services
 about.html            About Raquel, press feature and Emancipation 2026 shoot
 contact.html          Contact details, booking calendar and request form
 admin.html            Raquel's private page: her bookings and closing days
+favicon.ico, favicon-16.png, favicon-32.png   Browser tab icons (the B emblem)
+apple-touch-icon.png  iPhone home-screen icon
+icon-192.png, icon-512.png, icon-maskable-512.png, site.webmanifest   Android home-screen icons
+og-image.jpg          Picture shown when the site is shared on WhatsApp, Facebook and so on
 assets/images/        Photos and the Baroque logo
 assets/videos/        Studio reels and their cover frames
 .nojekyll             Tells GitHub Pages to serve the files as they are
@@ -46,7 +50,7 @@ Until the sheet is connected, the calendar still works and sends requests to Raq
 3. In the bar at the top, choose **setup** and click **Run**. Click **Review permissions**, choose your account, then **Advanced > Go to Baroque Bookings (unsafe) > Allow**. (Google shows this for any script you add yourself.)
 4. **Deploy > New deployment.** Click the gear and choose **Web app**. Execute as: **Me**. Who has access: **Anyone**. Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
 5. Paste that URL in two places: between the quotes of `data-api=""` in `contact.html`, and `const API = ''` in `admin.html`. Upload both files to GitHub.
-6. Back in the sheet, open the **Start here** tab and copy Raquel's link. Send it to her on WhatsApp. She taps it once and adds it to her home screen.
+6. Back in the sheet, open the **Start here** tab and copy Raquel's link. Send it to her on WhatsApp. She taps it once and adds it to her home screen from that page (the key stays in the address, so the home-screen icon works).
 7. Make a test booking on the website. It should appear on Raquel's link and in her Gmail.
 
 If you change the script later: **Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy**, so the URL stays the same.
